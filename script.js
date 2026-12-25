@@ -61,6 +61,31 @@ const PRODUCTS = [
     photo: unsplash('1554591203-d6433caa8495'), by: 'Chris Briggs' }
 ];
 
+// Details shown on each product's own screen, matched by product id.
+// sizes is optional. Products with sizes ask the shopper to pick one.
+const SHOE_SIZES = ['6', '7', '8', '9', '10', '11', '12'];
+const DETAILS = {
+  1:  { sizes: SHOE_SIZES, about: 'A low-cut soccer cleat for dry, natural grass.', specs: { Surface: 'Firm natural grass', Studs: 'Molded', Closure: 'Laces', Fit: 'Close to the foot' } },
+  2:  { sizes: SHOE_SIZES, about: 'Short rubber nubs spread your weight on artificial turf, where long studs can catch.', specs: { Surface: 'Artificial turf', Outsole: 'Rubber nubs', Closure: 'Laces', Cut: 'Low' } },
+  3:  { about: 'A classic paneled ball for matches and training.', specs: { Size: '5', 'Suited to': 'Ages 13 and up', Surface: 'Grass or turf', Care: 'Wipe clean, keep inflated' } },
+  4:  { sizes: ['7', '8', '9', '10', '11'], about: 'Padded gloves that help you hold on to hard shots.', specs: { Palm: 'Foam', Closure: 'Wrist strap', Care: 'Rinse and air dry', Sold: 'As a pair' } },
+  5:  { sizes: ['S', 'M', 'L'], about: 'A hard shell over the shin, with long socks to keep it in place.', specs: { Shell: 'Hard plastic', Socks: 'Knee length', Care: 'Hand wash the guards', Sold: 'As a set' } },
+  6:  { sizes: ['S', 'M', 'L', 'XL'], about: 'A light short-sleeved jersey for practice and match days.', specs: { Fabric: 'Polyester', Sleeves: 'Short', Fit: 'Regular', Care: 'Machine wash cold' } },
+  7:  { about: 'A goal you can set up for practice and pack away afterwards.', specs: { Frame: 'Metal', Net: 'Included', Use: 'Outdoor', Safety: 'Anchor before every use' } },
+  8:  { sizes: SHOE_SIZES, about: 'A high collar and a cushioned sole for quick cuts and landings.', specs: { Surface: 'Indoor court', Cut: 'High', Closure: 'Laces', Outsole: 'Rubber' } },
+  9:  { about: 'A pebbled ball that is easy to grip when you dribble and shoot.', specs: { Size: '7', Circumference: '29.5 in', Cover: 'Composite', Surface: 'Best indoors' } },
+  10: { sizes: SHOE_SIZES, about: 'A cushioned everyday shoe for running on pavement.', specs: { Surface: 'Road', Upper: 'Knit', Closure: 'Laces', Cut: 'Low' } },
+  11: { sizes: SHOE_SIZES, about: 'A light, flexible shoe for shorter runs and gym days.', specs: { Surface: 'Road or gym', Upper: 'Mesh', Closure: 'Laces', Cut: 'Low' } },
+  12: { about: 'A strung graphite racket for regular club play.', specs: { Frame: 'Graphite', Strings: 'Included', Length: '27 in', Level: 'Intermediate' } },
+  13: { sizes: SHOE_SIZES, about: 'A stable shoe for side-to-side movement on hard courts.', specs: { Surface: 'Hard court', Outsole: 'Rubber', Closure: 'Laces', Cut: 'Low' } },
+  14: { about: 'One felt-covered ball for practice or a friendly match.', specs: { Cover: 'Felt', Color: 'Yellow', Surface: 'All courts', Quantity: '1 ball' } },
+  15: { sizes: SHOE_SIZES, about: 'A higher collar and molded studs for hard changes of direction.', specs: { Surface: 'Grass or turf', Studs: 'Molded', Cut: 'Mid', Fit: 'Close to the foot' } },
+  16: { about: 'A full-size football with raised laces for a steady grip.', specs: { Size: 'Official', Cover: 'Composite', Laces: 'Raised', Surface: 'Grass or turf' } },
+  17: { about: 'A solid wooden bat for batting practice and games.', specs: { Material: 'Wood', Length: '33 in', Quantity: '1 bat', Care: 'Keep dry' } },
+  18: { about: 'A leather ball with raised red stitching.', specs: { Cover: 'Leather', Circumference: '9 in', Stitching: 'Raised', Quantity: '1 ball' } }
+};
+const EXPRESS_PRICE = 12;
+
 const SLIDES = [
   { title: 'Cleats for firm ground', text: 'Molded studs grip natural grass, from first touch to final whistle.', product: 1 },
   { title: 'High-tops for the hardwood', text: 'A padded collar supports the ankle when you cut and land.', product: 8 },
@@ -244,9 +269,15 @@ const FIELDS = {
   const money = n => '$' + n.toLocaleString('en-US');
   const find = id => PRODUCTS.find(p => p.id === id);
   const drawing = p => p.art ? p.art() : '';
-  const tile = p => p.photo
-    ? `<div class="tile photo"><img src="${p.photo}" alt="${p.name}" width="640" height="480" loading="lazy" data-photo="${p.id}"></div>`
+  const tile = (p, big) => p.photo
+    ? `<div class="tile photo"><img src="${big ? p.photo.replace('w=640&h=480', 'w=1200&h=900') : p.photo}" alt="${p.name}" width="640" height="480" loading="lazy" data-photo="${p.id}"></div>`
     : `<div class="tile" style="--sport:${SPORTS[p.sport]}">${drawing(p)}</div>`;
+  const card = p => `<li>
+      <a class="card" href="#item-${p.id}">${tile(p)}
+        <span class="info"><span><strong>${p.name}</strong><small>${p.sport}, ${p.kind.toLowerCase()}</small></span><b class="price">${money(p.price)}</b></span></a>
+      ${(DETAILS[p.id] || {}).sizes
+        ? `<a class="add" href="#item-${p.id}" aria-label="Choose size for ${p.name}">Choose size</a>`
+        : `<button class="add" type="button" data-add="${p.id}" aria-label="Add ${p.name} to bag">Add to bag</button>`}</li>`;
   const load = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key)) || fallback; } catch { return fallback; } };
   const save = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* storage is off */ } };
 
@@ -262,10 +293,7 @@ const FIELDS = {
 
     $('sports').innerHTML = ['All', ...Object.keys(SPORTS)]
       .map(s => `<button type="button" data-sport="${s}" aria-pressed="${s === view.sport}">${s}</button>`).join('');
-    $('grid').innerHTML = list.map(p => `<li>
-      ${tile(p)}
-      <div class="info"><div><h3>${p.name}</h3><p>${p.sport}, ${p.kind.toLowerCase()}</p></div><div class="price">${money(p.price)}</div></div>
-      <button class="add" type="button" data-add="${p.id}" aria-label="Add ${p.name} to bag">Add to bag</button></li>`).join('');
+    $('grid').innerHTML = list.map(card).join('');
     $('count').textContent = `${list.length} ${list.length === 1 ? 'product' : 'products'}`;
     $('empty').hidden = list.length > 0;
     save('wos-view', view);
@@ -274,11 +302,12 @@ const FIELDS = {
   function goToSport(sport) {
     view.q = $('search').value = '';
     setSport(sport);
-    $('shop').scrollIntoView();
+    if ($('home').hidden) { shopScroll = 0; location.hash = 'shop'; } else $('shop').scrollIntoView();
   }
 
   // If a photo cannot load, show the drawing in its place
-  $('grid').addEventListener('error', e => {
+  document.addEventListener('error', e => {
+    if (!e.target.dataset) return;
     const p = find(+e.target.dataset.photo);
     if (!p) return;
     const box = e.target.parentElement;
@@ -286,6 +315,7 @@ const FIELDS = {
     box.style.setProperty('--sport', SPORTS[p.sport]);
     box.innerHTML = drawing(p);
   }, true);
+  document.addEventListener('load', e => { if (e.target.dataset?.photo) $('creditLine').hidden = false; }, true);
   $('credits').textContent = [...new Set(PRODUCTS.map(p => p.by).filter(Boolean))].join(', ');
 
   $('search').value = view.q;
@@ -316,7 +346,7 @@ const FIELDS = {
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   let playing = !calm.matches;
   let hovering = false;
-  const current = () => Math.round(slides.scrollLeft / slides.clientWidth);
+  const current = () => Math.round(slides.scrollLeft / slides.clientWidth) || 0;
   const show = i => slides.scrollTo({
     left: ((i + SLIDES.length) % SLIDES.length) * slides.clientWidth,
     behavior: calm.matches ? 'auto' : 'smooth'
@@ -338,48 +368,159 @@ const FIELDS = {
   slides.addEventListener('mouseenter', () => { hovering = true; });
   slides.addEventListener('mouseleave', () => { hovering = false; });
   setInterval(() => {
-    if (playing && !hovering && !document.hidden && !slides.contains(document.activeElement)) show(current() + 1);
+    if (playing && !$('home').hidden && !hovering && !document.hidden && !slides.contains(document.activeElement)) show(current() + 1);
   }, 5000);
   setPlaying(playing);
 
   /* ---- Bag ---- */
-  const bag = load('wos-bag', {}); // { productId: quantity }
+  // Each entry is "productId" or "productId|size", with a quantity
+  const bag = load('wos-bag', {});
+  const sizesOf = p => (DETAILS[p.id] || {}).sizes;
+  const bagLines = () => Object.entries(bag).map(([key, n]) => {
+    const [id, size = ''] = key.split('|');
+    const p = find(+id);
+    const known = p && (!size || (sizesOf(p) || []).includes(size));
+    return known && n > 0 ? { key, p, size, n, label: size ? `${p.name}, size ${size}` : p.name } : null;
+  }).filter(Boolean);
+  const subtotal = lines => lines.reduce((sum, x) => sum + x.p.price * x.n, 0);
+  const lineList = lines => lines.map(x => `<li><span>${x.label}<small>Quantity ${x.n}</small></span><b>${money(x.p.price * x.n)}</b></li>`).join('');
 
   function drawBag() {
-    const items = Object.entries(bag).map(([id, n]) => ({ p: find(+id), n })).filter(x => x.p);
-    $('bagCount').textContent = items.reduce((sum, x) => sum + x.n, 0);
-    $('bagItems').innerHTML = items.map(({ p, n }) => `<li><div>${p.name}<small>${money(p.price * n)}</small></div>
-      <span><button type="button" data-id="${p.id}" data-by="-1" aria-label="Remove one ${p.name}">&minus;</button><output>${n}</output>
-      <button type="button" data-id="${p.id}" data-by="1" aria-label="Add one ${p.name}">+</button></span></li>`).join('');
-    $('total').textContent = items.length
-      ? `Total ${money(items.reduce((sum, x) => sum + x.p.price * x.n, 0))}`
-      : 'Your bag is empty. Add something from the shop.';
+    const lines = bagLines();
+    $('bagCount').textContent = lines.reduce((sum, x) => sum + x.n, 0);
+    $('bagItems').innerHTML = lines.map(({ key, p, n, label }) => `<li><div><a href="#item-${p.id}">${label}</a><small>${money(p.price * n)}</small></div>
+      <span><button type="button" data-key="${key}" data-by="-1" aria-label="Remove one ${label}">&minus;</button><output>${n}</output>
+      <button type="button" data-key="${key}" data-by="1" aria-label="Add one ${label}">+</button></span></li>`).join('');
+    $('total').textContent = lines.length ? `Total ${money(subtotal(lines))}` : 'Your bag is empty. Add something from the shop.';
+    $('toCheckout').hidden = !lines.length;
     save('wos-bag', bag);
+    drawCheckout();
   }
-  function change(id, by) {
-    bag[id] = (bag[id] || 0) + by;
-    if (bag[id] < 1) delete bag[id];
+  function change(key, by) {
+    bag[key] = (bag[key] || 0) + by;
+    if (bag[key] < 1) delete bag[key];
     drawBag();
+  }
+  function added(button, text) {
+    button.textContent = 'Added to bag';
+    setTimeout(() => { button.textContent = text; }, 1400);
   }
 
   $('grid').addEventListener('click', e => {
     const button = e.target.closest('[data-add]');
     if (!button) return;
     change(button.dataset.add, 1);
-    button.textContent = 'Added to bag';
-    setTimeout(() => { button.textContent = 'Add to bag'; }, 1400);
+    added(button, 'Add to bag');
   });
   $('bagItems').addEventListener('click', e => {
-    const { id, by } = e.target.dataset;
-    if (!id) return;
-    change(id, +by);
-    ($('bagItems').querySelector(`[data-id="${id}"][data-by="${by}"]`) || $('bagClose')).focus();
+    if (e.target.closest('a')) return $('bag').close();
+    const { key, by } = e.target.dataset;
+    if (!key) return;
+    change(key, +by);
+    ($('bagItems').querySelector(`[data-key="${key}"][data-by="${by}"]`) || $('bagClose')).focus();
   });
   $('bagOpen').addEventListener('click', () => $('bag').showModal());
   $('bagClose').addEventListener('click', () => $('bag').close());
   $('bag').addEventListener('click', e => { if (e.target === $('bag') && e.offsetX < 0) $('bag').close(); });
+  $('toCheckout').addEventListener('click', () => { $('bag').close(); location.hash = 'checkout'; });
+
+  /* ---- Product details screen ---- */
+  function drawItem(p) {
+    const d = DETAILS[p.id] || {};
+    const related = PRODUCTS.filter(x => x.sport === p.sport && x.id !== p.id).slice(0, 4);
+    $('viewItem').innerHTML = `<a class="back" href="#shop">Back to shop</a>
+      <div class="item">
+        ${tile(p, true)}
+        <form id="itemForm">
+          <p class="kind">${p.sport}, ${p.kind.toLowerCase()}</p>
+          <h1 tabindex="-1">${p.name}</h1>
+          <p class="price">${money(p.price)}</p>
+          ${d.about ? `<p>${d.about}</p>` : ''}
+          ${d.sizes ? `<fieldset class="sizes"><legend>Size${p.kind === 'Shoes' || p.kind === 'Cleats' ? ' (US)' : ''}</legend>${d.sizes.map(s =>
+            `<label for="size${s}"><input id="size${s}" type="radio" name="size" value="${s}" required><span>${s}</span></label>`).join('')}</fieldset>` : ''}
+          <label class="qty" for="itemQty">Quantity
+            <select id="itemQty" name="qty">${[1, 2, 3, 4, 5].map(n => `<option>${n}</option>`).join('')}</select></label>
+          <button class="main" type="submit">Add to bag</button>
+          <a class="second" href="#checkout">Go to checkout</a>
+          ${d.specs ? `<h2>Details</h2><dl>${Object.entries(d.specs).map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>` : ''}
+        </form>
+      </div>
+      ${related.length ? `<h2 class="more">More ${p.sport.toLowerCase()} gear</h2><ul class="grid">${related.map(card).join('')}</ul>` : ''}`;
+    $('itemForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const f = new FormData(e.target);
+      change(f.get('size') ? `${p.id}|${f.get('size')}` : `${p.id}`, +f.get('qty'));
+      added(e.target.querySelector('.main'), 'Add to bag');
+    });
+  }
+  $('viewItem').addEventListener('click', e => {
+    const button = e.target.closest('[data-add]');
+    if (!button) return;
+    change(button.dataset.add, 1);
+    added(button, 'Add to bag');
+  });
+
+  /* ---- Demo checkout: nothing is charged, sent or saved ---- */
+  const form = $('checkoutForm');
+  function drawCheckout() {
+    const lines = bagLines();
+    const shipping = form.elements.ship.value === 'express' ? EXPRESS_PRICE : 0;
+    $('checkoutEmpty').hidden = lines.length > 0;
+    $('checkoutBody').hidden = !lines.length;
+    $('sumItems').innerHTML = lineList(lines);
+    $('sumTotals').innerHTML = `<div><dt>Subtotal</dt><dd>${money(subtotal(lines))}</dd></div>
+      <div><dt>Delivery</dt><dd>${shipping ? money(shipping) : 'Free'}</dd></div>
+      <div class="sum"><dt>Demo total</dt><dd>${money(subtotal(lines) + shipping)}</dd></div>`;
+  }
+  form.addEventListener('change', drawCheckout);
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    $('doneItems').innerHTML = lineList(bagLines());
+    Object.keys(bag).forEach(key => delete bag[key]);
+    form.reset();
+    drawBag();
+    location.hash = 'order-placed';
+  });
+
+  /* ---- Screens: the address decides which one shows ---- */
+  const screens = ['home', 'viewItem', 'viewCheckout', 'viewDone'];
+  let shopScroll = 0; // where the shopper was in the catalog
+  addEventListener('scroll', () => { if (!$('home').hidden) shopScroll = scrollY; }, { passive: true });
+
+  function route(first) {
+    const hash = location.hash.slice(1);
+    const product = find(+(hash.match(/^item-(\d+)$/) || [])[1]);
+    let next = 'home';
+    if (product) next = 'viewItem';
+    if (hash === 'checkout') next = 'viewCheckout';
+    if (hash === 'order-placed' && $('doneItems').children.length) next = 'viewDone';
+
+    const wasHome = !$('home').hidden;
+    if (next === 'home' && wasHome) return; // the browser scrolls to #shop by itself
+    screens.forEach(id => { $(id).hidden = id !== next; });
+    if (product) drawItem(product);
+    document.title = product ? `${product.name}, World of Sports` : 'World of Sports';
+
+    let top = 0;
+    if (next === 'home' && hash !== 'home') {
+      top = hash === 'shop' ? Math.max(shopScroll, $('shop').offsetTop - 68) : shopScroll;
+      mark();
+    }
+    scrollTo({ top, behavior: 'instant' });
+    if (next !== 'home' && first !== true) $(next).querySelector('h1').focus({ preventScroll: true });
+  }
+  addEventListener('hashchange', route);
 
   draw();
   drawBag();
   mark();
+  route(true);
+
+  // On claude.ai, keep a half-filled checkout form when the page updates
+  const hot = window.claude?.hot;
+  hot?.snapshot?.(() => ({ form: Object.fromEntries(new FormData(form)) }));
+  hot?.ready?.(data => {
+    Object.entries(data?.form || {}).forEach(([k, v]) => { if (form.elements[k]) form.elements[k].value = v; });
+    drawCheckout();
+  });
 }
