@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>World of Sports</title>
-<meta name="claude:search" content="A minimalist online store for soccer gear and other sports equipment. Visitors watch a slideshow of shoes, cleats and equipment, filter products by sport, sort by price, search, and add items to a bag. White layout with an illustrated slideshow and photos of each product. Also known as a sports shop, storefront or product catalog.">
+<meta name="claude:search" content="A minimalist online store for soccer gear and other sports equipment. Visitors watch a slideshow of shoes, cleats and equipment, filter products by sport, sort by price, search, and open a details page for each item, add items to a bag, and try a demo checkout that takes no payment. White layout with an illustrated slideshow and photos of each product. Also known as a sports shop, storefront or product catalog.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap">
 <link rel="stylesheet" href="style.css">
@@ -34,7 +34,9 @@
   </nav>
 </header>
 
-<main id="home">
+<main>
+<!-- Screen 1: slideshow and catalog -->
+<div id="home">
   <section class="show" aria-roledescription="carousel" aria-label="Featured gear">
     <div class="slides" id="slides" tabindex="0"></div>
     <div class="controls">
@@ -68,13 +70,60 @@
       <button id="reset" type="button">Show all products</button>
     </div>
   </section>
+</div>
+
+<!-- Screen 2: one product, filled in by script.js -->
+<section class="screen" id="viewItem" hidden></section>
+
+<!-- Screen 3: demo checkout -->
+<section class="screen" id="viewCheckout" hidden>
+  <a class="back" href="#shop">Back to shop</a>
+  <h1 tabindex="-1">Checkout</h1>
+  <p class="notice"><strong>This is a demo.</strong> You will not be charged and nothing will be shipped. What you type is not sent anywhere.</p>
+  <div class="empty" id="checkoutEmpty">
+    <p>Your bag is empty. Add an item before you check out.</p>
+  </div>
+  <div class="checkout" id="checkoutBody">
+    <form id="checkoutForm" autocomplete="on">
+      <h2>Delivery details</h2>
+      <label for="coName">Full name<input id="coName" name="name" autocomplete="name" required></label>
+      <label for="coEmail">Email<input id="coEmail" name="email" type="email" autocomplete="email" required></label>
+      <label for="coAddress">Street address<input id="coAddress" name="address" autocomplete="street-address" required></label>
+      <div class="pair">
+        <label for="coCity">City<input id="coCity" name="city" autocomplete="address-level2" required></label>
+        <label for="coZip">Postal code<input id="coZip" name="zip" autocomplete="postal-code" required></label>
+      </div>
+      <fieldset>
+        <legend>Delivery speed</legend>
+        <label class="choice" for="shipStandard"><input id="shipStandard" type="radio" name="ship" value="standard" checked><span>Standard</span><b>Free</b></label>
+        <label class="choice" for="shipExpress"><input id="shipExpress" type="radio" name="ship" value="express"><span>Express</span><b>$12</b></label>
+      </fieldset>
+      <h2>Payment</h2>
+      <p>No card needed. This demo skips payment.</p>
+      <button class="main" type="submit">Place demo order</button>
+    </form>
+    <aside aria-label="Order summary">
+      <h2>Order summary</h2>
+      <ul class="lines" id="sumItems"></ul>
+      <dl id="sumTotals"></dl>
+    </aside>
+  </div>
+</section>
+
+<!-- Screen 4: demo order finished -->
+<section class="screen" id="viewDone" hidden>
+  <h1 tabindex="-1">Demo order placed</h1>
+  <p class="notice"><strong>Nobody was charged.</strong> No real order exists and nothing will be shipped.</p>
+  <ul class="lines" id="doneItems"></ul>
+  <a class="main" href="#shop">Keep shopping</a>
+</section>
 </main>
 
 <footer>
   <strong>World of Sports</strong>
   <div id="footLinks"></div>
-  <p>Sample products and prices. Checkout is not connected.</p>
-  <p>Photos from <a href="https://unsplash.com">Unsplash</a> by <span id="credits"></span>. Brands shown are not affiliated with this site.</p>
+  <p>Sample products and prices. Checkout is a demo, so nobody is charged.</p>
+  <p id="creditLine" hidden>Photos from <a href="https://unsplash.com">Unsplash</a> by <span id="credits"></span>. Brands shown are not affiliated with this site.</p>
 </footer>
 
 <dialog id="bag" aria-labelledby="bagTitle">
@@ -84,6 +133,7 @@
   </div>
   <ul id="bagItems"></ul>
   <p class="total" id="total"></p>
+  <button class="main" id="toCheckout" type="button">Proceed to checkout</button>
 </dialog>
 
 <script src="script.js"></script>
