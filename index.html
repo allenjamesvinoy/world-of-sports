@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>World of Sports</title>
+<meta name="claude:search" content="A minimalist online store for soccer gear and other sports equipment. Visitors watch a slideshow of shoes, cleats and equipment, filter products by sport, sort by price, search, and add items to a bag. White layout with an illustrated slideshow and photos of each product. Also known as a sports shop, storefront or product catalog.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<a class="skip" href="#shop">Skip to products</a>
+
+<header class="top">
+  <a class="logo" href="#home" aria-label="World of Sports, home">
+    <!-- Logo: a soccer ball mounted on a globe stand -->
+    <svg viewBox="0 0 64 72" aria-hidden="true">
+      <g fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round">
+        <path d="M44 5A29 29 0 1 1 13 53"/>
+        <path d="M36 61v7M22 69h28"/>
+      </g>
+      <circle cx="30" cy="31" r="21" fill="currentColor"/>
+      <g stroke="var(--bg)" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+        <path fill="var(--accent)" d="M30 22l8.6 6.2-3.3 10.1H24.7l-3.3-10.1z"/>
+        <path d="M30 22V11M38.600 28.200l10-3.200M35.300 38.300l6.200 8.500M24.700 38.300l-6.200 8.500M21.400 28.200l-10-3.200"/>
+      </g>
+    </svg>
+    <span>World of Sports</span>
+  </a>
+  <nav aria-label="Main">
+    <a href="#shop">Shop</a>
+    <button id="bagOpen" type="button">Bag <b id="bagCount">0</b></button>
+  </nav>
+</header>
+
+<main id="home">
+  <section class="show" aria-roledescription="carousel" aria-label="Featured gear">
+    <div class="slides" id="slides" tabindex="0"></div>
+    <div class="controls">
+      <div class="dots" id="dots"></div>
+      <button id="pause" type="button">Pause</button>
+      <button id="prev" type="button" aria-label="Previous slide"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button id="next" type="button" aria-label="Next slide"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+  </section>
+
+  <section class="shop" id="shop">
+    <h1>Shop all gear</h1>
+    <div class="tools">
+      <div class="sports" id="sports" role="group" aria-label="Filter by sport"></div>
+      <div class="fields">
+        <label for="search">Search
+          <input id="search" type="search" placeholder="Cleats, ball, gloves">
+        </label>
+        <label for="sort">Sort by price
+          <select id="sort">
+            <option value="high">Highest to lowest</option>
+            <option value="low">Lowest to highest</option>
+          </select>
+        </label>
+      </div>
+    </div>
+    <p class="count" id="count" aria-live="polite"></p>
+    <ul class="grid" id="grid"></ul>
+    <div class="empty" id="empty" hidden>
+      <p>No products match. Try another word or show every sport.</p>
+      <button id="reset" type="button">Show all products</button>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <strong>World of Sports</strong>
+  <div id="footLinks"></div>
+  <p>Sample products and prices. Checkout is not connected.</p>
+  <p>Photos from <a href="https://unsplash.com">Unsplash</a> by <span id="credits"></span>. Brands shown are not affiliated with this site.</p>
+</footer>
+
+<dialog id="bag" aria-labelledby="bagTitle">
+  <div class="bagHead">
+    <h2 id="bagTitle">Your bag</h2>
+    <button id="bagClose" type="button">Close</button>
+  </div>
+  <ul id="bagItems"></ul>
+  <p class="total" id="total"></p>
+</dialog>
+
+<script src="script.js"></script>
+</body>
+</html>
